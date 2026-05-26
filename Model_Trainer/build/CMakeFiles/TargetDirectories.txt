@@ -1,0 +1,3 @@
+D:/NeuralNetwork/V_3/build/CMakeFiles/EMNISTTrainer.dir
+D:/NeuralNetwork/V_3/build/CMakeFiles/edit_cache.dir
+D:/NeuralNetwork/V_3/build/CMakeFiles/rebuild_cache.dir

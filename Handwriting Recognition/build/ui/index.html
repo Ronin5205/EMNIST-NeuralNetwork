@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>EMNIST Drawer</title>
+    <script src="https://cdn.jsdelivr.net/npm/p5@1.9.4/lib/p5.min.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&display=swap"
+        rel="stylesheet">
+
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #f4ede0;
+            --surface: #ece4d4;
+            --surface2: #e4daca;
+            --border: #bfb49e;
+            --border-dark: #9e9282;
+            --accent: #1c1814;
+            --muted: #7a7060;
+            --red: #9e2d1a;
+            --serif: 'DM Serif Display', Georgia, serif;
+            --body: 'Literata', Georgia, serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--accent);
+            font-family: var(--body);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 32px 20px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(circle, var(--border) 1px, transparent 1px);
+            background-size: 28px 28px;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .app {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            gap: 28px;
+            align-items: flex-start;
+        }
+
+        @media (max-width: 860px) {
+            .app {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        /* ── Left ── */
+        .left {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .title {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .title h1 {
+            font-family: var(--serif);
+            font-size: 26px;
+            font-weight: 400;
+            color: var(--accent);
+            letter-spacing: 0.01em;
+            line-height: 1;
+        }
+
+        .title .sub {
+            font-family: var(--body);
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: blink 2.5s ease-in-out infinite;
+            flex-shrink: 0;
+            margin-bottom: 2px;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.15;
+            }
+        }
+
+        .canvas-wrap {
+            position: relative;
+            width: 420px;
+            height: 420px;
+            border: 2px solid var(--accent);
+            overflow: hidden;
+            cursor: crosshair;
+            background: #000;
+            box-shadow: 5px 5px 0 var(--border-dark);
+        }
+
+        /* White corner marks inside the black canvas */
+        .canvas-wrap::before,
+        .canvas-wrap::after,
+        .corner-tr,
+        .corner-bl {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .canvas-wrap::before {
+            top: 9px;
+            left: 9px;
+            border-top: 1.5px solid rgba(255, 255, 255, 0.35);
+            border-left: 1.5px solid rgba(255, 255, 255, 0.35);
+        }
+
+        .canvas-wrap::after {
+            bottom: 9px;
+            right: 9px;
+            border-bottom: 1.5px solid rgba(255, 255, 255, 0.35);
+            border-right: 1.5px solid rgba(255, 255, 255, 0.35);
+        }
+
+        .corner-tr,
+        .corner-bl {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .corner-tr {
+            top: 9px;
+            right: 9px;
+            border-top: 1.5px solid rgba(255, 255, 255, 0.35);
+            border-right: 1.5px solid rgba(255, 255, 255, 0.35);
+        }
+
+        .corner-bl {
+            bottom: 9px;
+            left: 9px;
+            border-bottom: 1.5px solid rgba(255, 255, 255, 0.35);
+            border-left: 1.5px solid rgba(255, 255, 255, 0.35);
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--body);
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted);
+        }
+
+        .status-bar span {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .btn-clear {
+            padding: 12px 0;
+            background: transparent;
+            border: 1.5px solid var(--border-dark);
+            color: var(--red);
+            font-family: var(--body);
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+            box-shadow: 3px 3px 0 var(--border);
+        }
+
+        .btn-clear:hover {
+            background: rgba(158, 45, 26, 0.06);
+            border-color: var(--red);
+        }
+
+        .btn-clear:active {
+            transform: translate(3px, 3px);
+            box-shadow: none;
+        }
+
+        /* ── Right ── */
+        .right {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            width: 260px;
+            padding-top: 4px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            padding: 18px;
+            box-shadow: 3px 3px 0 var(--border);
+        }
+
+        .card-title {
+            font-family: var(--serif);
+            font-size: 13px;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            margin-bottom: 14px;
+            text-transform: uppercase;
+        }
+
+        /* Connection row */
+        .conn-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sock-pill {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-family: var(--body);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--muted);
+        }
+
+        .sock-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--border-dark);
+            flex-shrink: 0;
+        }
+
+        .sock-dot.ok {
+            background: #3a7a3a;
+        }
+
+        .sock-dot.err {
+            background: var(--red);
+        }
+
+        .port-tag {
+            font-family: var(--body);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--border-dark);
+            letter-spacing: 0.05em;
+        }
+
+        /* Prediction */
+        .pred-value {
+            font-family: var(--serif);
+            font-size: 100px;
+            color: var(--accent);
+            line-height: 1;
+            text-align: center;
+            padding: 10px 0 6px;
+        }
+
+        .pred-value.empty {
+            color: var(--border);
+        }
+
+        /* Confidence bars */
+        .conf-row {
+            display: grid;
+            grid-template-columns: 20px 1fr 44px;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 7px;
+        }
+
+        .conf-char {
+            font-family: var(--body);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .conf-char.top {
+            color: var(--accent);
+        }
+
+        .conf-bar-bg {
+            height: 7px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .conf-fill {
+            height: 100%;
+            background: var(--border-dark);
+            transition: width 0.22s ease;
+        }
+
+        .conf-fill.top {
+            background: var(--accent);
+        }
+
+        .conf-pct {
+            font-family: var(--body);
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted);
+            text-align: right;
+        }
+
+        .conf-pct.top {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* Previews */
+        .preview-pair {
+            display: flex;
+            gap: 14px;
+        }
+
+        .preview-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .preview-lbl {
+            font-family: var(--body);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        canvas.thumb {
+            width: 100%;
+            aspect-ratio: 1;
+            border: 1.5px solid var(--border);
+            image-rendering: pixelated;
+            background: #000;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(14px);
+            background: var(--accent);
+            color: var(--bg);
+            font-family: var(--body);
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            padding: 10px 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+            z-index: 99;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="app">
+
+        <!-- Left: canvas -->
+        <div class="left">
+            <div class="title">
+                <div class="live-dot"></div>
+                <h1>EMNIST Drawer</h1>
+                <span class="sub">28 × 28</span>
+            </div>
+
+            <div class="canvas-wrap" id="canvas-wrap">
+                <div class="corner-tr"></div>
+                <div class="corner-bl"></div>
+            </div>
+
+            <div class="status-bar">
+                <div>Pixels &nbsp;<span id="px-count">0 / 784</span></div>
+                <div>Max &nbsp;<span id="max-val">0.000</span></div>
+                <div>XY &nbsp;<span id="cursor">—</span></div>
+            </div>
+
+            <button class="btn-clear" id="btn-clear">Clear canvas &nbsp;[C]</button>
+        </div>
+
+        <!-- Right: results -->
+        <div class="right">
+
+            <!-- Connection -->
+            <div class="card" style="padding:14px 18px;">
+                <div class="conn-row">
+                    <div class="sock-pill">
+                        <div class="sock-dot" id="sock-dot"></div>
+                        <span id="sock-label">connecting…</span>
+                    </div>
+                    <span class="port-tag">native</span>
+                </div>
+            </div>
+
+            <!-- Prediction -->
+            <div class="card">
+                <div class="card-title">Prediction</div>
+                <div class="pred-value empty" id="pred-display">?</div>
+            </div>
+
+            <!-- Confidence -->
+            <div class="card">
+                <div class="card-title">Top 3 confidence</div>
+                <div id="conf-list"></div>
+            </div>
+
+            <!-- Previews -->
+            <div class="card">
+                <div class="card-title">Preview</div>
+                <div class="preview-pair">
+                    <div class="preview-item">
+                        <div class="preview-lbl">Raw</div>
+                        <canvas id="thumb-raw" class="thumb" width="28" height="28"></canvas>
+                    </div>
+                    <div class="preview-item">
+                        <div class="preview-lbl">Processed</div>
+                        <canvas id="thumb-mnist" class="thumb" width="28" height="28"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const SIZE = 28, SCALE = 15;  // 420px canvas
+
+        let grid = emptyGrid();
+        let socket = null;
+        let predictTimer = null;
+
+        const rawCtx = document.getElementById('thumb-raw').getContext('2d');
+        const mnistCtx = document.getElementById('thumb-mnist').getContext('2d');
+        rawCtx.imageSmoothingEnabled = false;
+        mnistCtx.imageSmoothingEnabled = false;
+
+        // ── Native WebView bridge ────────────────────────────────────────────────
+        function initNativeBridge() {
+            if (typeof window.predictPixels === "function") {
+                setStatus("native ready", "ok");
+            } else {
+                setStatus("open in WebView app", "err");
+                toast("Native bridge missing. Run from the C++ WebView app.");
+            }
+        }
+
+        function setStatus(text, state) {
+            document.getElementById('sock-label').textContent = text;
+            document.getElementById('sock-dot').className = 'sock-dot' + (state ? ' ' + state : '');
+        }
+
+        function handleResponse(raw) {
+            let msg;
+
+            try {
+                msg = typeof raw === "string" ? JSON.parse(raw) : raw;
+            } catch {
+                setStatus("bad native reply", "err");
+                toast("Could not parse prediction result");
+                return;
+            }
+
+            if (!msg || msg.type === "error") {
+                setStatus("prediction error", "err");
+                toast(msg?.message ?? "Prediction failed");
+                return;
+            }
+
+            const prediction = msg.label ?? "?";
+            const scores = Array.isArray(msg.top) ? msg.top : [];
+
+            const el = document.getElementById('pred-display');
+            el.textContent = prediction;
+            el.className = 'pred-value' + (prediction === "?" ? ' empty' : '');
+
+            renderBars(scores, prediction);
+            setStatus("native ready", "ok");
+        }
+
+        function renderBars(scores, top) {
+            const list = document.getElementById('conf-list');
+            list.innerHTML = "";
+            if (!scores.length) return;
+
+            scores.sort((a, b) => b.confidence - a.confidence);
+
+            for (const item of scores.slice(0, 3)) {
+                const label = item.label;
+                const value = Number(item.confidence) || 0;
+                const pct = Math.max(0, Math.min(100, value * 100));
+                const isTop = label === String(top);
+
+                const row = document.createElement('div');
+                row.className = 'conf-row';
+                row.innerHTML = `
+                <div class="conf-char${isTop ? ' top' : ''}">${label}</div>
+                <div class="conf-bar-bg">
+                    <div class="conf-fill${isTop ? ' top' : ''}" style="width:${pct.toFixed(1)}%"></div>
+                </div>
+                <div class="conf-pct${isTop ? ' top' : ''}">${pct.toFixed(1)}%</div>
+            `;
+                list.appendChild(row);
+            }
+        }
+
+        initNativeBridge();
+
+        // ── Auto-predict ──────────────────────────────────────────────────────────
+        async function predict() {
+            if (typeof window.predictPixels !== "function") {
+                setStatus("open in WebView app", "err");
+                return;
+            }
+
+            const px = getMNISTPixels();
+            if (px.length !== 784) return;
+
+            try {
+                // Send CSV string instead of a giant JSON number array.
+                // Cleaner for the C++ side, because humans invented JSON then still chose suffering.
+                const result = await window.predictPixels(px.join(","));
+                handleResponse(result);
+            } catch (err) {
+                setStatus("native error", "err");
+                toast(String(err?.message ?? err));
+            }
+        }
+
+        function schedulePrediction() {
+            clearTimeout(predictTimer);
+            predictTimer = setTimeout(predict, 200);
+        }
+
+        // ── Grid helpers ──────────────────────────────────────────────────────────
+        function emptyGrid() {
+            return Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+        }
+
+        function clearAll() {
+            grid = emptyGrid();
+            document.getElementById('pred-display').textContent = "?";
+            document.getElementById('pred-display').className = 'pred-value empty';
+            document.getElementById('conf-list').innerHTML = "";
+            updateStats();
+            updatePreviews();
+            clearTimeout(predictTimer);
+            toast("Canvas cleared");
+        }
+
+        function getMNISTGrid() {
+            let minX = SIZE, minY = SIZE, maxX = -1, maxY = -1;
+            for (let y = 0; y < SIZE; y++)
+                for (let x = 0; x < SIZE; x++)
+                    if (grid[y][x] > 0.05) {
+                        minX = Math.min(minX, x); minY = Math.min(minY, y);
+                        maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
+                    }
+
+            if (maxX === -1) return emptyGrid();
+
+            const boxW = maxX - minX + 1, boxH = maxY - minY + 1;
+            const scale = 20 / Math.max(boxW, boxH);
+            const newW = Math.max(1, Math.round(boxW * scale));
+            const newH = Math.max(1, Math.round(boxH * scale));
+
+            const crop = [];
+            for (let y = minY; y <= maxY; y++) {
+                const row = [];
+                for (let x = minX; x <= maxX; x++) row.push(grid[y][x]);
+                crop.push(row);
+            }
+
+            const resized = bilinear(crop, newW, newH);
+            const out = emptyGrid();
+            const ox = Math.floor((SIZE - newW) / 2);
+            const oy = Math.floor((SIZE - newH) / 2);
+            for (let y = 0; y < newH; y++)
+                for (let x = 0; x < newW; x++)
+                    out[oy + y][ox + x] = resized[y][x];
+            return out;
+        }
+
+        // Flip Vertical (mirror top-bottom)
+        function getMNISTPixels() {
+            const g = getMNISTGrid();
+            const px = [];
+            for (let y = SIZE - 1; y >= 0; y--)
+                for (let x = 0; x < SIZE; x++)
+                    px.push(g[y][x].toFixed(4));
+            return px;
+        }
+
+        function bilinear(src, newW, newH) {
+            const oH = src.length, oW = src[0].length;
+            const dst = Array.from({ length: newH }, () => Array(newW).fill(0));
+            for (let y = 0; y < newH; y++) {
+                for (let x = 0; x < newW; x++) {
+                    const gx = newW === 1 ? 0 : (x / (newW - 1)) * (oW - 1);
+                    const gy = newH === 1 ? 0 : (y / (newH - 1)) * (oH - 1);
+                    const x0 = Math.floor(gx), y0 = Math.floor(gy);
+                    const x1 = Math.min(x0 + 1, oW - 1), y1 = Math.min(y0 + 1, oH - 1);
+                    const dx = gx - x0, dy = gy - y0;
+                    dst[y][x] =
+                        src[y0][x0] * (1 - dx) * (1 - dy) + src[y0][x1] * dx * (1 - dy) +
+                        src[y1][x0] * (1 - dx) * dy + src[y1][x1] * dx * dy;
+                }
+            }
+            return dst;
+        }
+
+        // ── Preview rendering ─────────────────────────────────────────────────────
+        function drawThumb(ctx, g) {
+            const img = ctx.createImageData(SIZE, SIZE);
+            for (let y = 0; y < SIZE; y++)
+                for (let x = 0; x < SIZE; x++) {
+                    const v = Math.round(g[y][x] * 255);
+                    const i = (y * SIZE + x) * 4;
+                    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+                    img.data[i + 3] = 255;
+                }
+            ctx.putImageData(img, 0, 0);
+        }
+
+        function updatePreviews() {
+            drawThumb(rawCtx, grid);
+            drawThumb(mnistCtx, getMNISTGrid());
+        }
+
+        function updateStats() {
+            let active = 0, max = 0;
+            for (let y = 0; y < SIZE; y++)
+                for (let x = 0; x < SIZE; x++) {
+                    if (grid[y][x] > 0.01) active++;
+                    if (grid[y][x] > max) max = grid[y][x];
+                }
+            document.getElementById('px-count').textContent = `${active} / 784`;
+            document.getElementById('max-val').textContent = max.toFixed(3);
+        }
+
+        // ── Toast ─────────────────────────────────────────────────────────────────
+        function toast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(el._t);
+            el._t = setTimeout(() => el.classList.remove('show'), 1800);
+        }
+
+        document.getElementById('btn-clear').addEventListener('click', clearAll);
+
+        // ── p5 sketch ─────────────────────────────────────────────────────────────
+        new p5(function (p) {
+            p.setup = function () {
+                const cnv = p.createCanvas(SIZE * SCALE, SIZE * SCALE);
+                cnv.parent('canvas-wrap');
+                cnv.elt.style.display = 'block';
+                p.noSmooth();
+                updateStats();
+                updatePreviews();
+            };
+
+            p.draw = function () {
+                p.background(0);
+
+                if (p.mouseIsPressed &&
+                    p.mouseX >= 0 && p.mouseX < SIZE * SCALE &&
+                    p.mouseY >= 0 && p.mouseY < SIZE * SCALE) {
+                    brush(p.floor(p.mouseX / SCALE), p.floor(p.mouseY / SCALE));
+                    updateStats();
+                    updatePreviews();
+                    schedulePrediction();
+                }
+
+                p.noStroke();
+                for (let y = 0; y < SIZE; y++)
+                    for (let x = 0; x < SIZE; x++) {
+                        p.fill(grid[y][x] * 255);
+                        p.rect(x * SCALE, y * SCALE, SCALE, SCALE);
+                    }
+
+                const mx = p.floor(p.mouseX / SCALE), my = p.floor(p.mouseY / SCALE);
+                document.getElementById('cursor').textContent =
+                    (mx >= 0 && mx < SIZE && my >= 0 && my < SIZE) ? `${mx}, ${my}` : '—';
+            };
+
+            p.keyPressed = function () {
+                if (p.key === 'c' || p.key === 'C') clearAll();
+            };
+
+            function brush(cx, cy) {
+                const R = 1.4;
+                for (let dy = -4; dy <= 4; dy++) {
+                    for (let dx = -4; dx <= 4; dx++) {
+                        const px = cx + dx, py = cy + dy;
+                        if (px < 0 || px >= SIZE || py < 0 || py >= SIZE) continue;
+                        const d = p.sqrt(dx * dx + dy * dy);
+                        if (d <= R) {
+                            const str = p.map(d, 0, R, 1.0, 0.12) * 0.45;
+                            grid[py][px] = Math.min(1, grid[py][px] + str);
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

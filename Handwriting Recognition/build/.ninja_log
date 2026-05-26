@@ -1,0 +1,10 @@
+# ninja log v7
+25	3628	8014072650065323	_deps/webview-build/core/CMakeFiles/webview_core_static.dir/src/webview.cc.obj	3356cf263b3084e0
+21	3682	8014072649909128	_deps/webview-build/core/CMakeFiles/webview_core_shared.dir/src/webview.cc.obj	5c6313be32187697
+3633	3833	8014072686145240	_deps/webview-build/core/libwebview.a	93b3e2bba8e243de
+3682	3922	8014072688897883	_deps/webview-build/core/libwebview.dll	10ef4fe636a21cb8
+3682	3922	8014072688897883	_deps/webview-build/core/libwebview.dll.a	10ef4fe636a21cb8
+17	3968	8014072649909128	CMakeFiles/WebNN.dir/main.cpp.obj	e651dbb5d6694df4
+3968	4215	8014072689496266	WebNN.exe	a0fd232f42a877e4
+43	5849	8014308736723737	CMakeFiles/WebNN.dir/main.cpp.obj	e651dbb5d6694df4
+5850	6614	8014308794792069	WebNN.exe	a2fc4c7221ec3060

@@ -1,0 +1,21 @@
+# ninja log v7
+3	70	8014072627506395	microsoft_web_webview2-populate-prefix/src/microsoft_web_webview2-populate-stamp/microsoft_web_webview2-populate-mkdir	7dc99e98fca5398c
+3	70	8014072627506395	D:/NeuralNetwork/V_4/build/_deps/microsoft_web_webview2-subbuild/microsoft_web_webview2-populate-prefix/src/microsoft_web_webview2-populate-stamp/microsoft_web_webview2-populate-mkdir	7dc99e98fca5398c
+70	1460	8014072641299666	microsoft_web_webview2-populate-prefix/src/microsoft_web_webview2-populate-stamp/microsoft_web_webview2-populate-download	6587df4831b11f5e
+70	1460	8014072641299666	D:/NeuralNetwork/V_4/build/_deps/microsoft_web_webview2-subbuild/microsoft_web_webview2-populate-prefix/src/microsoft_web_webview2-populate-stamp/microsoft_web_webview2-populate-download	6587df4831b11f5e
+1634	1706	8014072643841958	microsoft_web_webview2-populate-prefix/src/microsoft_web_webview2-populate-stamp/microsoft_web_webview2-populate-update	23ef71eee677fc74
+1634	1706	8014072643841958	D:/NeuralNetwork/V_4/build/_deps/microsoft_web_webview2-subbuild/microsoft_web_webview2-populate-prefix/src/microsoft_web_webview2-populate-stamp/microsoft_web_webview2-populate-update	23ef71eee677fc74
+1706	1773	8014072644364128	microsoft_web_webview2-populate-prefix/src/microsoft_web_webview2-populate-stamp/microsoft_web_webview2-populate-patch	559b0651494bf696
+1706	1773	8014072644364128	D:/NeuralNetwork/V_4/build/_deps/microsoft_web_webview2-subbuild/microsoft_web_webview2-populate-prefix/src/microsoft_web_webview2-populate-stamp/microsoft_web_webview2-populate-patch	559b0651494bf696
+1774	1840	8014072645159426	microsoft_web_webview2-populate-prefix/src/microsoft_web_webview2-populate-stamp/microsoft_web_webview2-populate-configure	65be5097290e7568
+1774	1840	8014072645159426	D:/NeuralNetwork/V_4/build/_deps/microsoft_web_webview2-subbuild/microsoft_web_webview2-populate-prefix/src/microsoft_web_webview2-populate-stamp/microsoft_web_webview2-populate-configure	65be5097290e7568
+1840	1908	8014072645784350	microsoft_web_webview2-populate-prefix/src/microsoft_web_webview2-populate-stamp/microsoft_web_webview2-populate-build	c71590f9d4a76854
+1840	1908	8014072645784350	D:/NeuralNetwork/V_4/build/_deps/microsoft_web_webview2-subbuild/microsoft_web_webview2-populate-prefix/src/microsoft_web_webview2-populate-stamp/microsoft_web_webview2-populate-build	c71590f9d4a76854
+1909	1973	8014072646506216	microsoft_web_webview2-populate-prefix/src/microsoft_web_webview2-populate-stamp/microsoft_web_webview2-populate-install	d4dd15b645b40b4c
+1909	1973	8014072646506216	D:/NeuralNetwork/V_4/build/_deps/microsoft_web_webview2-subbuild/microsoft_web_webview2-populate-prefix/src/microsoft_web_webview2-populate-stamp/microsoft_web_webview2-populate-install	d4dd15b645b40b4c
+1973	2040	8014072647190742	microsoft_web_webview2-populate-prefix/src/microsoft_web_webview2-populate-stamp/microsoft_web_webview2-populate-test	bc5e69f20a9daa04
+1973	2040	8014072647190742	D:/NeuralNetwork/V_4/build/_deps/microsoft_web_webview2-subbuild/microsoft_web_webview2-populate-prefix/src/microsoft_web_webview2-populate-stamp/microsoft_web_webview2-populate-test	bc5e69f20a9daa04
+2040	2126	8014072647979846	CMakeFiles/microsoft_web_webview2-populate-complete	b095162fae2995e5
+2040	2126	8014072647979846	microsoft_web_webview2-populate-prefix/src/microsoft_web_webview2-populate-stamp/microsoft_web_webview2-populate-done	b095162fae2995e5
+2040	2126	8014072647979846	D:/NeuralNetwork/V_4/build/_deps/microsoft_web_webview2-subbuild/CMakeFiles/microsoft_web_webview2-populate-complete	b095162fae2995e5
+2040	2126	8014072647979846	D:/NeuralNetwork/V_4/build/_deps/microsoft_web_webview2-subbuild/microsoft_web_webview2-populate-prefix/src/microsoft_web_webview2-populate-stamp/microsoft_web_webview2-populate-done	b095162fae2995e5
